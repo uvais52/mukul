@@ -1,4 +1,5 @@
 import { promises as fs } from "fs";
+import os from "os";
 import path from "path";
 import { createSeedData } from "@/lib/constants";
 import type {
@@ -7,24 +8,42 @@ import type {
   StudioDatabase,
 } from "@/types/studio";
 
-const DATA_DIR = path.join(process.cwd(), "data");
+const DATA_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "mukul-studio-data")
+  : path.join(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "studio-db.json");
 
+let memoryDb: StudioDatabase | null = null;
 let writeLock: Promise<void> = Promise.resolve();
+
+function normalizeDb(parsed: Partial<StudioDatabase>): StudioDatabase {
+  return {
+    bookings: Array.isArray(parsed.bookings) ? parsed.bookings : [],
+    blockedDates: Array.isArray(parsed.blockedDates) ? parsed.blockedDates : [],
+    portfolio: Array.isArray(parsed.portfolio) ? parsed.portfolio : [],
+  };
+}
+
+async function persistDb(db: StudioDatabase): Promise<void> {
+  memoryDb = db;
+  try {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    await fs.writeFile(DB_PATH, JSON.stringify(db, null, 2), "utf-8");
+  } catch (err) {
+    console.warn("Studio DB file write skipped (using in-memory store):", err);
+  }
+}
 
 async function ensureDbFile(): Promise<StudioDatabase> {
   try {
     const raw = await fs.readFile(DB_PATH, "utf-8");
-    const parsed = JSON.parse(raw) as StudioDatabase;
-    return {
-      bookings: Array.isArray(parsed.bookings) ? parsed.bookings : [],
-      blockedDates: Array.isArray(parsed.blockedDates) ? parsed.blockedDates : [],
-      portfolio: Array.isArray(parsed.portfolio) ? parsed.portfolio : [],
-    };
+    const db = normalizeDb(JSON.parse(raw) as Partial<StudioDatabase>);
+    memoryDb = db;
+    return db;
   } catch {
+    if (memoryDb) return memoryDb;
     const seed = createSeedData();
-    await fs.mkdir(DATA_DIR, { recursive: true });
-    await fs.writeFile(DB_PATH, JSON.stringify(seed, null, 2), "utf-8");
+    await persistDb(seed);
     return seed;
   }
 }
@@ -40,8 +59,7 @@ export async function mutateStudioDb<T>(
   const next = writeLock.then(async () => {
     const db = await ensureDbFile();
     result = await mutator(db);
-    await fs.mkdir(DATA_DIR, { recursive: true });
-    await fs.writeFile(DB_PATH, JSON.stringify(db, null, 2), "utf-8");
+    await persistDb(db);
   });
   writeLock = next.catch(() => {});
   await next;
