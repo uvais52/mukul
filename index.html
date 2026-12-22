@@ -1,0 +1,2140 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aurelia Films — Wedding Cinematography &amp; Broker Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0a0a0a;
+            color: #f5f5f5;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar {
+            display: none;
+        }
+
+        .font-serif-display {
+            font-family: "Playfair Display", Georgia, serif;
+        }
+
+        @keyframes kinestra-marquee {
+            0% {
+                transform: translate3d(0%, 0, 0);
+            }
+
+            100% {
+                transform: translate3d(-50%, 0, 0);
+            }
+        }
+
+        .kinestra-marquee {
+            animation: kinestra-marquee 3.2s linear infinite;
+            will-change: transform;
+        }
+
+        /* Custom subtle scrollbars inside modals/admin */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+
+<body>
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://esm.sh/react@19",
+          "react/": "https://esm.sh/react@19/",
+          "react-dom": "https://esm.sh/react-dom@19",
+          "react-dom/": "https://esm.sh/react-dom@19/"
+        }
+      }
+    </script>
+    <div id="root"></div>
+
+    <script type="module">
+        import React, {
+            useEffect,
+            useRef,
+            useState,
+            useMemo,
+            useCallback
+        } from "https://esm.sh/react@19";
+        import { createRoot } from "https://esm.sh/react-dom@19/client";
+        import * as THREE from "https://esm.sh/three@0.170.0";
+        import {
+            motion,
+            useScroll,
+            useTransform,
+            useSpring,
+            AnimatePresence
+        } from "https://esm.sh/motion@12/react?external=react,react-dom";
+
+        /* -------------------------------------------------------------------------- */
+        /*  CONFIG & CURATED WEDDING CINEMATOGRAPHY DATA                              */
+        /* -------------------------------------------------------------------------- */
+
+        const NAV_LINKS = [
+            { label: "Films", target: "works-section" },
+            { label: "Availability", target: "booking-section" },
+            { label: "Process", target: "process-section" },
+            { label: "Packages", target: "packages-section" }
+        ];
+
+        const HERO_COPY = {
+            leftLines: ["Timeless", "wedding"],
+            rightTop: "Now in",
+            rightPrefix: "pure (",
+            marqueeWord: "motion",
+            rightSuffix: ")",
+            captions: [
+                "Aurelia Films crafts heirloom wedding cinema for luxury planners, agencies & discerning couples worldwide.",
+                "Check real-time availability, answer a quick brief, and hold your date pending our discovery call.",
+                "2026 & 2027 bookings open"
+            ]
+        };
+
+        const PRESETS_COPY = {
+            headlineLines: ["Begin with", "the finest", "frames"],
+            leftSub: "Anamorphic storytelling, drone aerials & editorial sound design.",
+            rightSub: "Explore our signature wedding films below or lock a date directly with our studio.",
+            cta: "Explore Films"
+        };
+
+        // Curated high-res wedding photography from Pexels (CORS-friendly)
+        const WEDDING_IMAGES = [
+            "https://images.pexels.com/photos/2253870/pexels-photo-2253870.jpeg?auto=compress&cs=tinysrgb&w=600",
+            "https://images.pexels.com/photos/1024993/pexels-photo-1024993.jpeg?auto=compress&cs=tinysrgb&w=600",
+            "https://images.pexels.com/photos/169198/pexels-photo-169198.jpeg?auto=compress&cs=tinysrgb&w=600",
+            "https://images.pexels.com/photos/1444442/pexels-photo-1444442.jpeg?auto=compress&cs=tinysrgb&w=600",
+            "https://images.pexels.com/photos/3014856/pexels-photo-3014856.jpeg?auto=compress&cs=tinysrgb&w=600",
+            "https://images.pexels.com/photos/2959192/pexels-photo-2959192.jpeg?auto=compress&cs=tinysrgb&w=600",
+            "https://images.pexels.com/photos/1043902/pexels-photo-1043902.jpeg?auto=compress&cs=tinysrgb&w=600",
+            "https://images.pexels.com/photos/1730877/pexels-photo-1730877.jpeg?auto=compress&cs=tinysrgb&w=600",
+            "https://images.pexels.com/photos/265722/pexels-photo-265722.jpeg?auto=compress&cs=tinysrgb&w=600",
+            "https://images.pexels.com/photos/35982/pexels-photo-35982.jpeg?auto=compress&cs=tinysrgb&w=600",
+            "https://images.pexels.com/photos/1128782/pexels-photo-1128782.jpeg?auto=compress&cs=tinysrgb&w=600",
+            "https://images.pexels.com/photos/2253842/pexels-photo-2253842.jpeg?auto=compress&cs=tinysrgb&w=600"
+        ];
+
+        const DEFAULT_ARTWORKS = [
+            { mode: "editorial-genomics", title: "udaipur palace", subtitle: "royal wedding.", bg: "#F4F2EC", accent: "#111111", imageIndex: 2 },
+            { mode: "cobalt-oki", title: "FILM", subtitle: "REEL 01", bg: "#18181B", accent: "#FFFFFF", imageIndex: 4 },
+            { mode: "fullbleed-photo", title: "VOWS", subtitle: "", bg: "#D6D3CD", accent: "#FFFFFF", imageIndex: 1 },
+            { mode: "fullbleed-photo", title: "", subtitle: "", bg: "#27272A", accent: "#FFFFFF", imageIndex: 0 },
+            { mode: "fullbleed-photo", title: "CINEMA", subtitle: "", bg: "#EAE7DF", accent: "#FFFFFF", imageIndex: 6 },
+            { mode: "fullbleed-photo", title: "", subtitle: "", bg: "#1F2937", accent: "#FFFFFF", imageIndex: 10 },
+            { mode: "fullbleed-photo", title: "", subtitle: "", bg: "#FDE68A", accent: "#0A0A0A", imageIndex: 7 },
+            { mode: "fullbleed-photo", title: "", subtitle: "", bg: "#111827", accent: "#FFFFFF", imageIndex: 9 },
+            { mode: "cobalt-oki", title: "4K", subtitle: "RAW", bg: "#0F172A", accent: "#FFFFFF", imageIndex: 8 },
+            { mode: "fullbleed-photo", title: "", subtitle: "", bg: "#3F3F46", accent: "#FFFFFF", imageIndex: 3 },
+            { mode: "fullbleed-photo", title: "", subtitle: "", bg: "#EFECE6", accent: "#18181B", imageIndex: 11 },
+            { mode: "fullbleed-photo", title: "", subtitle: "", bg: "#E4E4E7", accent: "#111111", imageIndex: 5 }
+        ];
+
+        const INITIAL_PORTFOLIO = [
+            {
+                id: "film-1",
+                couple: "Aarav & Meera",
+                location: "Udaipur, Rajasthan",
+                venue: "Taj Lake Palace",
+                year: "2026",
+                category: "Destination",
+                duration: "06:42",
+                views: "18.4K",
+                cover: WEDDING_IMAGES[2],
+                description: "A three-day royal celebration captured on anamorphic lenses with aerial lake vistas and live sitar score.",
+                tags: ["3-Day Shoot", "Drone Aerials", "4K Anamorphic"]
+            },
+            {
+                id: "film-2",
+                couple: "Kabir & Ananya",
+                location: "Goa, India",
+                venue: "W Goa Cliffside",
+                year: "2026",
+                category: "Beach & Intimate",
+                duration: "05:18",
+                views: "12.1K",
+                cover: WEDDING_IMAGES[1],
+                description: "Golden-hour vows over the Arabian Sea followed by a high-energy lantern sangeet under the stars.",
+                tags: ["Sunset Vows", "Same-Day Edit", "Sound Design"]
+            },
+            {
+                id: "film-3",
+                couple: "Rohan & Diya",
+                location: "New Delhi",
+                venue: "Chhatarpur Farmhouses",
+                year: "2026",
+                category: "Grand Luxury",
+                duration: "07:55",
+                views: "24.8K",
+                cover: WEDDING_IMAGES[4],
+                description: "Architectural florals, candlelit mandap, and intimate family portraits woven into a cinematic feature.",
+                tags: ["Multi-Cam", "Feature Film", "Dolby Mix"]
+            },
+            {
+                id: "film-4",
+                couple: "Vikram & Sana",
+                location: "Jaipur, Rajasthan",
+                venue: "Rambagh Palace",
+                year: "2025",
+                category: "Destination",
+                duration: "06:10",
+                views: "15.9K",
+                cover: WEDDING_IMAGES[6],
+                description: "Heritage courtyards, vintage baraat procession, and poetic voiceover vows that feel like a feature film.",
+                tags: ["Heritage", "Super 8 Texture", "Teaser Reel"]
+            },
+            {
+                id: "film-5",
+                couple: "Dev & Tara",
+                location: "Amalfi Coast, Italy",
+                venue: "Villa Cimbrone",
+                year: "2025",
+                category: "International",
+                duration: "05:45",
+                views: "31.2K",
+                cover: WEDDING_IMAGES[3],
+                description: "Cliffside gardens, champagne towers, and effortless Mediterranean romance captured in natural light.",
+                tags: ["Destination", "Editorial", "4K Master"]
+            },
+            {
+                id: "film-6",
+                couple: "Siddharth & Riya",
+                location: "Mumbai",
+                venue: "Taj Mahal Palace",
+                year: "2025",
+                category: "Grand Luxury",
+                duration: "06:28",
+                views: "14.6K",
+                cover: WEDDING_IMAGES[8],
+                description: "Black-tie elegance meeting vibrant Indian traditions across an iconic waterfront backdrop.",
+                tags: ["Black Tie", "6-Crew Unit", "Raw Archive"]
+            }
+        ];
+
+        // Seeded initial bookings & blocked dates (mirrors Supabase tables)
+        const today = new Date();
+        const formatDateISO = (d) => {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, "0");
+            const day = String(d.getDate()).padStart(2, "0");
+            return `${y}-${m}-${day}`;
+        };
+        const addDays = (base, n) => {
+            const d = new Date(base);
+            d.setDate(d.getDate() + n);
+            return d;
+        };
+
+        const INITIAL_BOOKINGS = [
+            {
+                id: "BK-1042",
+                date: formatDateISO(addDays(today, 5)),
+                endDate: formatDateISO(addDays(today, 6)),
+                brokerName: "Neha Kapoor",
+                agency: "Velvet Events Delhi",
+                phone: "+91 98111 45210",
+                email: "neha@velvetevents.in",
+                eventType: "Grand Wedding (2 Days)",
+                guestCount: "400 - 700",
+                budget: "₹4L – ₹6L",
+                venue: "The Oberoi, New Delhi",
+                deliverables: "Teaser + Full Feature + Drone",
+                notes: "Client prefers editorial documentary tone. Need confirmation call before Friday.",
+                status: "PENDING_CALL",
+                createdAt: "2026-12-20T10:30:00Z"
+            },
+            {
+                id: "BK-1043",
+                date: formatDateISO(addDays(today, 12)),
+                endDate: formatDateISO(addDays(today, 14)),
+                brokerName: "Arjun Malhotra",
+                agency: "Royal Knot Planners",
+                phone: "+91 98200 77123",
+                email: "arjun@royalknot.co",
+                eventType: "Destination Wedding (3 Days)",
+                guestCount: "200 - 400",
+                budget: "₹6L+",
+                venue: "Taj Aravali, Udaipur",
+                deliverables: "Full Cinema Suite + Same-Day Edit",
+                notes: "High-profile family.NDA required on call.",
+                status: "CONFIRMED",
+                createdAt: "2026-12-18T14:15:00Z"
+            }
+        ];
+
+        const INITIAL_BLOCKED_DATES = [
+            formatDateISO(addDays(today, 3)),
+            formatDateISO(addDays(today, 19)),
+            formatDateISO(addDays(today, 20))
+        ];
+
+        /* -------------------------------------------------------------------------- */
+        /*  LOCAL STORAGE HELPERS (DROP-IN REPLACEMENT FOR SUPABASE CLIENT)           */
+        /* -------------------------------------------------------------------------- */
+        const STORAGE_KEYS = {
+            bookings: "aurelia_bookings_v1",
+            blocked: "aurelia_blocked_dates_v1",
+            portfolio: "aurelia_portfolio_v1"
+        };
+
+        function loadState(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (err) {
+                console.warn("Storage read error:", err);
+                return fallback;
+            }
+        }
+
+        function saveState(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (err) {
+                console.warn("Storage write error:", err);
+            }
+        }
+
+        /* -------------------------------------------------------------------------- */
+        /*  THREE.JS PAPER PHYSICS & CHROMATIC SHADERS (FROM YOUR STARTER CODE)       */
+        /* -------------------------------------------------------------------------- */
+        const CARD_VERTEX_SHADER = `
+        uniform float uTime;
+        uniform float uSeed;
+        uniform float uBend;
+        uniform float uFlutter;
+        varying vec2 vUv;
+
+        void main() {
+          vUv = uv;
+          vec3 pos = position;
+          vec2 artUv = clamp((uv - 0.15) / 0.70, 0.0, 1.0);
+          float nx = (artUv.x - 0.5) * 2.0;
+          float ny = (artUv.y - 0.5) * 2.0;
+
+          float cup = (nx * nx * 0.52 + ny * ny * 0.48) * uBend;
+          float edgeWeight = smoothstep(0.0, 1.0, 1.0 - artUv.y * 0.65);
+          float wave = sin(artUv.y * 3.4 + artUv.x * 1.8 + uTime * 2.2 + uSeed) * uFlutter * edgeWeight;
+          float cornerCurl = (nx * ny) * uFlutter * 0.42;
+
+          pos.z += cup + wave + cornerCurl;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+        }
+      `;
+
+        const CARD_FRAGMENT_SHADER = `
+        uniform sampler2D uMap;
+        uniform float uOpacity;
+        uniform float uBlurStrength;
+        uniform float uBottomBlurMask;
+        uniform vec2 uBlurDir;
+        uniform float uChromatic;
+        uniform float uCornerRadius;
+        varying vec2 vUv;
+
+        float roundedBoxSDF(vec2 centerPos, vec2 size, float radius) {
+          return length(max(abs(centerPos) - size + radius, 0.0)) - radius;
+        }
+
+        vec4 sampleArtwork(vec2 pUv, float cornerR) {
+          vec2 artUv = (pUv - 0.15) / 0.70;
+          if (artUv.x < 0.0 || artUv.x > 1.0 || artUv.y < 0.0 || artUv.y > 1.0) {
+            return vec4(0.0);
+          }
+          vec2 centered = artUv - 0.5;
+          float dist = roundedBoxSDF(centered, vec2(0.5), cornerR);
+          float mask = 1.0 - smoothstep(-0.005, 0.005, dist);
+          if (mask <= 0.001) {
+            return vec4(0.0);
+          }
+          vec3 rgb = texture2D(uMap, clamp(artUv, 0.002, 0.998)).rgb;
+          return vec4(rgb * mask, mask);
+        }
+
+        void main() {
+          vec2 uv = vUv;
+          if (!gl_FrontFacing) uv.x = 1.0 - uv.x;
+
+          vec2 artUv = (uv - 0.15) / 0.70;
+          float trailGrad = smoothstep(0.92, 0.06, clamp(artUv.y, 0.0, 1.0));
+          float gradFactor = mix(1.0, trailGrad, uBottomBlurMask);
+
+          vec2 dir = normalize(uBlurDir + vec2(0.0001, 0.0));
+          float blurSpan = uBlurStrength * gradFactor * 0.155;
+          vec2 chromaVec = dir * (uChromatic * mix(0.22, 1.0, gradFactor) * 0.048);
+
+          vec3 accumRGB = vec3(0.0);
+          vec3 accumA = vec3(0.0);
+          float totalWeight = 0.0;
+
+          for (int i = -8; i <= 8; i++) {
+            float fi = float(i) / 8.0;
+            float w = 1.0 - abs(fi) * 0.45;
+            vec2 baseOffset = dir * fi * blurSpan;
+
+            vec4 sR = sampleArtwork(uv + baseOffset - chromaVec, uCornerRadius);
+            vec4 sG = sampleArtwork(uv + baseOffset, uCornerRadius);
+            vec4 sB = sampleArtwork(uv + baseOffset + chromaVec, uCornerRadius);
+
+            float warmTint = smoothstep(0.0, -1.0, fi) * uChromatic * 0.42;
+            float coolTint = smoothstep(0.0, 1.0, fi) * uChromatic * 0.42;
+
+            accumRGB.r += sR.r * w * (1.0 + warmTint);
+            accumRGB.g += sG.g * w * (1.0 + (warmTint + coolTint) * 0.22);
+            accumRGB.b += sB.b * w * (1.0 + coolTint);
+
+            accumA.r += sR.a * w;
+            accumA.g += sG.a * w;
+            accumA.b += sB.a * w;
+            totalWeight += w;
+          }
+
+          vec3 chanA = accumA / totalWeight;
+          float maxA = max(chanA.g, max(chanA.r, chanA.b));
+          float finalAlpha = maxA * uOpacity;
+          if (finalAlpha < 0.002) discard;
+
+          vec3 straightRGB = vec3(
+            chanA.r > 0.0005 ? (accumRGB.r / totalWeight) / chanA.r : 0.0,
+            chanA.g > 0.0005 ? (accumRGB.g / totalWeight) / chanA.g : 0.0,
+            chanA.b > 0.0005 ? (accumRGB.b / totalWeight) / chanA.b : 0.0
+          );
+
+          vec3 outCol = straightRGB * (chanA / max(maxA, 0.0001));
+          gl_FragColor = vec4(outCol, finalAlpha);
+        }
+      `;
+
+        function clamp(v, min, max) {
+            return Math.max(min, Math.min(max, v));
+        }
+        function smoothstep(edge0, edge1, x) {
+            const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+            return t * t * (3 - 2 * t);
+        }
+        function easeInOutCubic(t) {
+            return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        }
+        function easeOutCubic(t) {
+            return 1 - Math.pow(1 - t, 3);
+        }
+
+        function drawCoverImage(ctx, img, x, y, w, h) {
+            const imgRatio = img.width / img.height;
+            const boxRatio = w / h;
+            let sx = 0, sy = 0, sw = img.width, sh = img.height;
+            if (imgRatio > boxRatio) {
+                sw = img.height * boxRatio;
+                sx = (img.width - sw) * 0.5;
+            } else {
+                sh = img.width / boxRatio;
+                sy = (img.height - sh) * 0.5;
+            }
+            ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+        }
+
+        function renderPosterCanvas(canvas, spec, img, seed) {
+            const W = canvas.width;
+            const H = canvas.height;
+            const ctx = canvas.getContext("2d");
+            ctx.clearRect(0, 0, W, H);
+
+            if (spec.mode === "editorial-genomics") {
+                ctx.fillStyle = "#F4F2EC";
+                ctx.fillRect(0, 0, W, H);
+                if (img && img.complete && img.naturalWidth > 0) {
+                    drawCoverImage(ctx, img, 0, H * 0.28, W, H * 0.72);
+                    const topFade = ctx.createLinearGradient(0, H * 0.26, 0, H * 0.45);
+                    topFade.addColorStop(0, "#F4F2EC");
+                    topFade.addColorStop(1, "rgba(244,242,236,0)");
+                    ctx.fillStyle = topFade;
+                    ctx.fillRect(0, H * 0.26, W, H * 0.2);
+                }
+                ctx.fillStyle = "#141414";
+                ctx.font = "500 38px Inter, sans-serif";
+                ctx.fillText(spec.title, 34, 78);
+                ctx.fillText(spec.subtitle, 34, 122);
+            } else if (spec.mode === "cobalt-oki") {
+                const grad = ctx.createLinearGradient(0, 0, W, H);
+                grad.addColorStop(0, "#18181B");
+                grad.addColorStop(1, "#09090B");
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, H);
+                if (img && img.complete && img.naturalWidth > 0) {
+                    ctx.save();
+                    ctx.globalAlpha = 0.85;
+                    drawCoverImage(ctx, img, 0, H * 0.25, W, H * 0.75);
+                    ctx.restore();
+                }
+                ctx.fillStyle = "#F5F5F5";
+                ctx.font = "600 130px Inter, sans-serif";
+                ctx.fillText(spec.title, 18, 142);
+            } else {
+                const grad = ctx.createLinearGradient(0, 0, W, H);
+                grad.addColorStop(0, spec.bg);
+                grad.addColorStop(1, "#1F2937");
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, H);
+                if (img && img.complete && img.naturalWidth > 0) {
+                    drawCoverImage(ctx, img, 0, 0, W, H);
+                } else {
+                    ctx.fillStyle = "rgba(255,255,255,0.16)";
+                    ctx.beginPath();
+                    ctx.arc(W * (0.35 + (seed % 3) * 0.15), H * 0.48, 165, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                if (spec.title) {
+                    ctx.fillStyle = "rgba(255,255,255,0.92)";
+                    ctx.font = "600 62px Inter, sans-serif";
+                    ctx.fillText(spec.title, 26, 86);
+                }
+            }
+        }
+
+        function CharacterSweep({ text, delay = 0, stagger = 0.025, duration = 0.26, active = true, className = "" }) {
+            const words = useMemo(() => text.split(" "), [text]);
+            let runningCharIdx = 0;
+
+            return React.createElement(
+                "span",
+                { className: `inline-block ${className}` },
+                words.map((word, wIdx) => {
+                    const chars = Array.from(word);
+                    const startCharIdx = runningCharIdx;
+                    runningCharIdx += chars.length + 1;
+                    return React.createElement(
+                        "span",
+                        {
+                            key: `${wIdx}-${word}`,
+                            className: `inline-block whitespace-nowrap ${wIdx < words.length - 1 ? "mr-[0.26em]" : ""}`
+                        },
+                        chars.map((char, cIdx) => {
+                            const globalIdx = startCharIdx + cIdx;
+                            return React.createElement(
+                                motion.span,
+                                {
+                                    key: `${cIdx}-${char}`,
+                                    className: "inline-block",
+                                    initial: { opacity: 0, y: 4 },
+                                    animate: active ? { opacity: 1, y: 0 } : { opacity: 0, y: 4 },
+                                    transition: {
+                                        duration,
+                                        delay: active ? delay + globalIdx * stagger : 0,
+                                        ease: "easeOut"
+                                    }
+                                },
+                                char
+                            );
+                        })
+                    );
+                })
+            );
+        }
+
+        /* -------------------------------------------------------------------------- */
+        /*  3D CINEMATIC HERO SHOWCASE (PRESERVING YOUR SCROLL-DRIVEN WEBGL ENGINE)   */
+        /* -------------------------------------------------------------------------- */
+        function CinematicHero({ onOpenAdmin, onScrollTo }) {
+            const trackRef = useRef(null);
+            const canvasHostRef = useRef(null);
+            const tickRefs = useRef([]);
+            const [splitRevealed, setSplitRevealed] = useState(false);
+
+            const { scrollYProgress } = useScroll({
+                target: trackRef,
+                offset: ["start start", "end end"]
+            });
+
+            const smoothScroll = useSpring(scrollYProgress, {
+                stiffness: 110,
+                damping: 26,
+                mass: 0.45
+            });
+
+            const navOpacity = useTransform(smoothScroll, [0.02, 0.14], [1, 0]);
+            const navY = useTransform(smoothScroll, [0.02, 0.14], [0, -18]);
+            const heroOpacity = useTransform(smoothScroll, [0.02, 0.16], [1, 0]);
+            const heroScale = useTransform(smoothScroll, [0.02, 0.16], [1, 0.97]);
+            const voidOpacity = useTransform(smoothScroll, [0.1, 0.25, 0.72, 0.85], [0, 1, 1, 0]);
+            const splitPanelOpacity = useTransform(smoothScroll, [0.76, 0.84], [0, 1]);
+
+            useEffect(() => {
+                const unsubscribe = scrollYProgress.on("change", (val) => {
+                    setSplitRevealed((prev) => {
+                        if (!prev && val >= 0.8) return true;
+                        if (prev && val < 0.78) return false;
+                        return prev;
+                    });
+                });
+                return () => unsubscribe();
+            }, [scrollYProgress]);
+
+            useEffect(() => {
+                const host = canvasHostRef.current;
+                if (!host) return;
+
+                const totalCards = 32;
+                const width = host.clientWidth || window.innerWidth;
+                const height = host.clientHeight || window.innerHeight;
+
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 80);
+
+                let viewportIsMobile = width < 768;
+                const updateCameraForAspect = (w, h) => {
+                    const aspect = w / Math.max(h, 1);
+                    viewportIsMobile = w < 768;
+                    const baseZ = 8.2;
+                    camera.aspect = aspect;
+                    camera.fov = 42;
+                    camera.position.set(0, 0, aspect < 1 ? baseZ / Math.max(aspect, 0.56) : baseZ);
+                    camera.updateProjectionMatrix();
+                };
+                updateCameraForAspect(width, height);
+
+                const renderer = new THREE.WebGLRenderer({
+                    alpha: true,
+                    antialias: true,
+                    powerPreference: "high-performance"
+                });
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                renderer.setSize(width, height);
+                renderer.setClearColor(0x000000, 0);
+                host.appendChild(renderer.domElement);
+
+                const geometry = new THREE.PlaneGeometry(1.93, 2.64, 14, 18);
+                const cards = [];
+                const textures = [];
+                const materials = [];
+                const canvasRecords = [];
+
+                for (let i = 0; i < totalCards; i++) {
+                    const spec = DEFAULT_ARTWORKS[i % DEFAULT_ARTWORKS.length];
+                    const offscreen = document.createElement("canvas");
+                    offscreen.width = 512;
+                    offscreen.height = 680;
+                    renderPosterCanvas(offscreen, spec, null, i);
+
+                    const texture = new THREE.CanvasTexture(offscreen);
+                    texture.minFilter = THREE.LinearFilter;
+                    texture.magFilter = THREE.LinearFilter;
+                    texture.colorSpace = THREE.SRGBColorSpace;
+                    texture.needsUpdate = true;
+
+                    const material = new THREE.ShaderMaterial({
+                        vertexShader: CARD_VERTEX_SHADER,
+                        fragmentShader: CARD_FRAGMENT_SHADER,
+                        transparent: true,
+                        side: THREE.DoubleSide,
+                        depthWrite: false,
+                        uniforms: {
+                            uMap: { value: texture },
+                            uTime: { value: 0.0 },
+                            uSeed: { value: i * 1.37 },
+                            uBend: { value: 0.0 },
+                            uFlutter: { value: 0.0 },
+                            uOpacity: { value: 1.0 },
+                            uBlurStrength: { value: 0.0 },
+                            uBottomBlurMask: { value: 0.0 },
+                            uBlurDir: { value: new THREE.Vector2(0, 1) },
+                            uChromatic: { value: 0.0 },
+                            uCornerRadius: { value: 0.009 }
+                        }
+                    });
+
+                    const mesh = new THREE.Mesh(geometry, material);
+                    scene.add(mesh);
+
+                    const col = i % 4;
+                    const row = Math.floor(i / 4);
+                    const radialSlot = (i * 5) % totalCards;
+                    const tunnelAngle = (radialSlot / totalCards) * Math.PI * 2 + (i % 4) * 0.08;
+
+                    cards.push({
+                        mesh,
+                        material,
+                        index: i,
+                        tunnelAngle,
+                        radialJitter: ((i % 5) - 2) * 0.14,
+                        zSeed: -14.0 + (i / totalCards) * 19.5,
+                        speedMul: 0.92 + (i % 4) * 0.05,
+                        ringAngle: (i / totalCards) * Math.PI * 2,
+                        gridCol: col,
+                        gridRow: row,
+                        morphStagger: ((i % 7) - 3) * 0.009,
+                        unfurlRank: (i + 16) % totalCards
+                    });
+
+                    textures.push(texture);
+                    materials.push(material);
+                    canvasRecords.push({ offscreen, texture, spec, index: i });
+                }
+
+                let cancelled = false;
+                WEDDING_IMAGES.forEach((url, imgIdx) => {
+                    const img = new Image();
+                    img.crossOrigin = "anonymous";
+                    img.onload = () => {
+                        if (cancelled) return;
+                        canvasRecords.forEach((rec) => {
+                            if (rec.spec.imageIndex === imgIdx) {
+                                renderPosterCanvas(rec.offscreen, rec.spec, img, rec.index);
+                                rec.texture.needsUpdate = true;
+                            }
+                        });
+                    };
+                    img.src = url;
+                });
+
+                const handleResize = () => {
+                    if (!host) return;
+                    const w = host.clientWidth || window.innerWidth;
+                    const h = host.clientHeight || window.innerHeight;
+                    updateCameraForAspect(w, h);
+                    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                    renderer.setSize(w, h);
+                };
+                window.addEventListener("resize", handleResize);
+
+                const tunnelPos = new THREE.Vector3();
+                const tunnelQuat = new THREE.Quaternion();
+                const tunnelScale = new THREE.Vector3();
+                const tunnelEuler = new THREE.Euler();
+
+                const ringPos = new THREE.Vector3();
+                const ringQuat = new THREE.Quaternion();
+                const ringScale = new THREE.Vector3();
+                const ringEuler = new THREE.Euler();
+                const ringGroupQuat = new THREE.Quaternion();
+                const ringGroupEuler = new THREE.Euler();
+
+                const gridPos = new THREE.Vector3();
+                const gridQuat = new THREE.Quaternion();
+                const gridScale = new THREE.Vector3();
+                const gridGroupQuat = new THREE.Quaternion();
+                const gridGroupEuler = new THREE.Euler(-0.4, 0.24, 0.34, "XYZ");
+                gridGroupQuat.setFromEuler(gridGroupEuler);
+
+                let smoothP = 0;
+                let prevRingSpin = 0;
+                let rafId = 0;
+                const startTime = performance.now();
+
+                const animate = (now) => {
+                    rafId = requestAnimationFrame(animate);
+                    const elapsed = (now - startTime) * 0.001;
+
+                    const track = trackRef.current;
+                    const trackHeight = track ? Math.max(track.offsetHeight - window.innerHeight, 1) : 1;
+                    const rawP = clamp(window.scrollY / trackHeight, 0, 1);
+                    smoothP += (rawP - smoothP) * 0.085;
+                    const scrollVel = Math.abs(rawP - smoothP);
+
+                    const ticks = tickRefs.current;
+                    const tickCount = ticks.length;
+                    for (let t = 0; t < tickCount; t++) {
+                        const el = ticks[t];
+                        if (!el) continue;
+                        const normPos = t / (tickCount - 1);
+                        const d = normPos - smoothP;
+                        const gauss = Math.exp(-(d * d) / 0.0018);
+                        el.style.width = `${(4 + gauss * 8).toFixed(2)}px`;
+                        el.style.opacity = `${(0.18 + gauss * 0.67).toFixed(3)}`;
+                    }
+
+                    const introT = easeOutCubic(clamp((elapsed - 0.25) / 0.85, 0, 1));
+                    const ringPhaseProgress = smoothstep(0.32, 0.64, smoothP);
+                    const ringSpin = ringPhaseProgress * 3.05 + elapsed * 0.08;
+                    const ringAngVel = Math.abs(ringSpin - prevRingSpin) * 60;
+                    prevRingSpin = ringSpin;
+
+                    const ringTiltX = 0.22 + smoothstep(0.36, 0.62, smoothP) * 0.14;
+                    const ringTiltZ = Math.sin(ringPhaseProgress * Math.PI) * -0.09;
+                    ringGroupEuler.set(ringTiltX, ringSpin, ringTiltZ, "XYZ");
+                    ringGroupQuat.setFromEuler(ringGroupEuler);
+
+                    const ringRadius = 1.48;
+                    const gridCenterX = viewportIsMobile ? 0 : -2.45;
+                    const gridCenterY = viewportIsMobile ? 2.35 : 0;
+                    const gridCardScale = viewportIsMobile ? 0.82 : 0.94;
+
+                    for (let i = 0; i < totalCards; i++) {
+                        const c = cards[i];
+                        const depthRange = 19.5;
+                        const zRaw = c.zSeed + elapsed * 0.55 * c.speedMul + smoothP * 13.0;
+                        const z = ((((zRaw + 14.0) % depthRange) + depthRange) % depthRange) - 14.0;
+                        const depthT = clamp((z + 14.0) / depthRange, 0, 1);
+
+                        const orbitAngle = c.tunnelAngle + elapsed * 0.015;
+                        const coneRadius = (2.15 + depthT * (5.8 - 2.15) + c.radialJitter) * (0.78 + 0.22 * introT);
+
+                        tunnelPos.set(Math.cos(orbitAngle) * coneRadius, Math.sin(orbitAngle) * coneRadius, z);
+                        tunnelEuler.set(0.14 * (1.0 - depthT * 0.5), Math.sin(elapsed * 0.45 + i) * 0.025, orbitAngle - Math.PI * 0.5, "ZXY");
+                        tunnelQuat.setFromEuler(tunnelEuler);
+                        const tScaleVal = (0.68 + depthT * 0.42) * (0.78 + 0.22 * introT);
+                        tunnelScale.set(tScaleVal, tScaleVal, 1);
+
+                        const tunnelAlpha = smoothstep(-14.0, -10.5, z) * (1.0 - smoothstep(3.8, 5.5, z)) * introT;
+                        const innerEmerge = 1.0 - smoothstep(0.14, 0.52, depthT);
+                        const outerAccel = smoothstep(0.76, 0.96, depthT);
+                        const tunnelBlur = clamp(0.06 + innerEmerge * 0.86 + outerAccel * 0.58 + scrollVel * 2.5, 0, 1);
+                        const tunnelChroma = clamp(0.08 + innerEmerge * 0.88 + outerAccel * 0.68 + scrollVel * 2.2, 0, 1);
+
+                        const rx = Math.cos(c.ringAngle) * ringRadius;
+                        const rz = Math.sin(c.ringAngle) * ringRadius;
+                        ringPos.set(rx, 0, rz).applyQuaternion(ringGroupQuat);
+                        ringEuler.set(0, -c.ringAngle, 0, "XYZ");
+                        ringQuat.setFromEuler(ringEuler).premultiply(ringGroupQuat);
+                        ringScale.set(1.0, 1.0, 1.0);
+
+                        const ringBlur = clamp(ringAngVel * 0.12 + scrollVel * 3.8, 0, 0.75);
+                        const ringChroma = clamp(ringAngVel * 0.1 + scrollVel * 3.2, 0, 0.72);
+
+                        const colGap = 1.56;
+                        const rowGap = 2.06;
+                        const localX = (c.gridCol - 1.5) * colGap;
+                        const rowDir = c.gridCol % 2 === 0 ? 1 : -1;
+                        const spanY = 8 * rowGap;
+                        const conveyorOffset = (elapsed * 0.14 * rowDir) % spanY;
+                        const rawLocalY = (3.5 - c.gridRow) * rowGap + (c.gridCol % 2) * 0.65 + conveyorOffset;
+                        const wrappedLocalY = ((((rawLocalY + spanY * 0.5) % spanY) + spanY) % spanY) - spanY * 0.5;
+
+                        gridPos.set(localX, wrappedLocalY, 0).multiplyScalar(gridCardScale).applyQuaternion(gridGroupQuat);
+                        gridPos.x += gridCenterX;
+                        gridPos.y += gridCenterY;
+                        gridPos.z += 0.4;
+                        gridQuat.copy(gridGroupQuat);
+                        gridScale.set(gridCardScale, gridCardScale, 1);
+
+                        const m1 = easeInOutCubic(clamp((smoothP - (0.14 + c.morphStagger)) / 0.22, 0, 1));
+                        const cardStart = 0.62 + (c.unfurlRank / totalCards) * 0.11;
+                        const m2 = easeInOutCubic(clamp((smoothP - cardStart) / 0.09, 0, 1));
+
+                        c.mesh.position.copy(tunnelPos).lerp(ringPos, m1).lerp(gridPos, m2);
+                        c.mesh.quaternion.copy(tunnelQuat).slerp(ringQuat, m1).slerp(gridQuat, m2);
+                        c.mesh.scale.copy(tunnelScale).lerp(ringScale, m1).lerp(gridScale, m2);
+
+                        c.material.uniforms.uTime.value = elapsed;
+                        c.material.uniforms.uBend.value = THREE.MathUtils.lerp(THREE.MathUtils.lerp(-0.2 - innerEmerge * 0.14, 0.12, m1), 0.0, m2);
+                        c.material.uniforms.uFlutter.value = THREE.MathUtils.lerp(THREE.MathUtils.lerp(0.04 + scrollVel * 0.65, 0.035, m1), 0.0, m2);
+                        c.material.uniforms.uOpacity.value = THREE.MathUtils.lerp(THREE.MathUtils.lerp(tunnelAlpha, 1.0, m1), 1.0, m2);
+                        c.material.uniforms.uBlurStrength.value = THREE.MathUtils.lerp(THREE.MathUtils.lerp(tunnelBlur, ringBlur, m1), 0.0, m2);
+                        c.material.uniforms.uBottomBlurMask.value = THREE.MathUtils.lerp(1.0, 0.0, m1);
+                        c.material.uniforms.uChromatic.value = THREE.MathUtils.lerp(THREE.MathUtils.lerp(tunnelChroma, ringChroma, m1), 0.0, m2);
+                        c.material.uniforms.uBlurDir.value.set(m1, 1.0 - m1);
+                    }
+
+                    renderer.render(scene, camera);
+                };
+
+                rafId = requestAnimationFrame(animate);
+
+                return () => {
+                    cancelled = true;
+                    cancelAnimationFrame(rafId);
+                    window.removeEventListener("resize", handleResize);
+                    geometry.dispose();
+                    materials.forEach((m) => m.dispose());
+                    textures.forEach((t) => t.dispose());
+                    renderer.dispose();
+                    if (renderer.domElement.parentNode === host) host.removeChild(renderer.domElement);
+                };
+            }, []);
+
+            const ticks = useMemo(() => Array.from({ length: 90 }), []);
+
+            return React.createElement(
+                "div",
+                { ref: trackRef, className: "relative h-[420vh] w-full bg-[#0A0A0A] select-none" },
+                React.createElement(
+                    "div",
+                    { className: "sticky top-0 h-screen w-full overflow-hidden" },
+                    // Background
+                    React.createElement(
+                        "div",
+                        { className: "absolute inset-0 z-0 bg-[#0A0A0A]" },
+                        React.createElement(motion.div, { className: "absolute inset-0 bg-[#050505]", style: { opacity: voidOpacity } })
+                    ),
+                    // 3D Stage
+                    React.createElement("div", { ref: canvasHostRef, className: "absolute inset-0 z-20 pointer-events-none" }),
+                    // Sticky Scroll Ruler on Right Edge
+                    React.createElement(
+                        "div",
+                        { className: "hidden md:flex fixed right-4 top-1/2 -translate-y-1/2 z-40 flex-col items-end gap-[3px] pointer-events-none" },
+                        ticks.map((_, i) =>
+                            React.createElement("div", {
+                                key: i,
+                                ref: (el) => (tickRefs.current[i] = el),
+                                className: "h-[1px] bg-white/80 rounded-full transition-opacity",
+                                style: { width: "4px", opacity: 0.18 }
+                            })
+                        )
+                    ),
+                    // Hero Nav
+                    React.createElement(
+                        motion.header,
+                        {
+                            className: "absolute top-0 left-0 right-0 z-40 flex items-center justify-between px-5 md:px-10 py-6",
+                            style: { opacity: navOpacity, y: navY }
+                        },
+                        React.createElement(
+                            "div",
+                            { className: "flex items-center gap-2.5" },
+                            React.createElement("div", { className: "w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_12px_rgba(252,211,77,0.8)]" }),
+                            React.createElement("span", { className: "text-sm font-medium tracking-[0.18em] uppercase text-white" }, "AURELIA")
+                        ),
+                        React.createElement(
+                            "nav",
+                            { className: "hidden md:flex items-center gap-8 text-xs tracking-[0.12em] uppercase text-neutral-300" },
+                            NAV_LINKS.map((item) =>
+                                React.createElement(
+                                    "button",
+                                    {
+                                        key: item.label,
+                                        onClick: () => onScrollTo(item.target),
+                                        className: "hover:text-white transition-colors cursor-pointer"
+                                    },
+                                    item.label
+                                )
+                            )
+                        ),
+                        React.createElement(
+                            "div",
+                            { className: "flex items-center gap-3" },
+                            React.createElement(
+                                "button",
+                                {
+                                    onClick: onOpenAdmin,
+                                    className: "hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/15 text-[11px] uppercase tracking-wider text-neutral-300 hover:text-white hover:border-white/40 transition-colors cursor-pointer"
+                                },
+                                "Admin Console"
+                            ),
+                            React.createElement(
+                                "button",
+                                {
+                                    onClick: () => onScrollTo("booking-section"),
+                                    className: "px-4 py-1.5 rounded-full bg-white text-black text-xs font-medium tracking-wide hover:bg-amber-200 transition-colors cursor-pointer"
+                                },
+                                "Book Date"
+                            )
+                        )
+                    ),
+                    // Hero Typography
+                    React.createElement(
+                        motion.div,
+                        { className: "absolute inset-0 z-30 pointer-events-none", style: { opacity: heroOpacity, scale: heroScale } },
+                        React.createElement(
+                            "h1",
+                            {
+                                className: "absolute top-[11%] left-5 md:top-[14%] md:left-[4.5%] font-medium text-[#F5F5F5] tracking-[-0.04em] leading-[0.96] drop-shadow-[0_2px_18px_rgba(0,0,0,0.55)]",
+                                style: { fontSize: "clamp(2.4rem, 8.2vw, 5.75rem)" }
+                            },
+                            React.createElement("span", { className: "block" }, React.createElement(CharacterSweep, { text: HERO_COPY.leftLines[0], delay: 0.1 })),
+                            React.createElement("span", { className: "block font-serif-display italic font-normal text-amber-200/95" }, React.createElement(CharacterSweep, { text: HERO_COPY.leftLines[1], delay: 0.25 }))
+                        ),
+                        React.createElement(
+                            "h2",
+                            {
+                                className: "absolute top-[25%] right-5 max-w-[75vw] md:max-w-none md:top-[14%] md:right-[4.5%] text-right font-medium text-[#F5F5F5] tracking-[-0.04em] leading-[0.96] drop-shadow-[0_2px_18px_rgba(0,0,0,0.55)]",
+                                style: { fontSize: "clamp(2.4rem, 8.2vw, 5.75rem)" }
+                            },
+                            React.createElement("span", { className: "block" }, React.createElement(CharacterSweep, { text: HERO_COPY.rightTop, delay: 0.4 })),
+                            React.createElement(
+                                "span",
+                                { className: "inline-flex items-baseline justify-end" },
+                                React.createElement(CharacterSweep, { text: HERO_COPY.rightPrefix, delay: 0.55 }),
+                                React.createElement(
+                                    "span",
+                                    { className: "inline-block overflow-hidden align-baseline", style: { width: "3.1ch" } },
+                                    React.createElement(
+                                        "span",
+                                        { className: "inline-flex kinestra-marquee whitespace-nowrap" },
+                                        React.createElement("span", { className: "pr-2 font-serif-display italic text-amber-200" }, HERO_COPY.marqueeWord),
+                                        React.createElement("span", { className: "pr-2 font-serif-display italic text-amber-200" }, HERO_COPY.marqueeWord)
+                                    )
+                                ),
+                                React.createElement(CharacterSweep, { text: HERO_COPY.rightSuffix, delay: 0.65 })
+                            )
+                        ),
+                        // Bottom Captions
+                        React.createElement(
+                            "div",
+                            { className: "absolute bottom-8 left-5 right-5 md:left-[4.5%] md:right-[4.5%] flex flex-col md:flex-row md:items-end justify-between gap-4 text-xs md:text-sm text-neutral-300" },
+                            React.createElement("p", { className: "max-w-sm leading-relaxed drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]" }, HERO_COPY.captions[0]),
+                            React.createElement(
+                                "div",
+                                { className: "flex items-center gap-4" },
+                                React.createElement("span", { className: "text-[11px] uppercase tracking-[0.2em] text-amber-200/90" }, HERO_COPY.captions[2]),
+                                React.createElement("span", { className: "text-neutral-500" }, "↓ Scroll to explore")
+                            )
+                        )
+                    ),
+                    // Split Reveal Panel at end of 3D scroll
+                    React.createElement(
+                        motion.div,
+                        {
+                            className: "absolute inset-0 z-30 flex flex-col md:flex-row items-center justify-end px-6 md:px-16 pointer-events-none",
+                            style: { opacity: splitPanelOpacity }
+                        },
+                        React.createElement(
+                            "div",
+                            { className: "w-full md:w-[46%] lg:w-[42%] text-left space-y-6 pointer-events-auto bg-[#0A0A0A]/80 md:bg-transparent backdrop-blur-md md:backdrop-blur-none p-6 md:p-0 rounded-2xl border border-white/10 md:border-none" },
+                            React.createElement("p", { className: "text-xs uppercase tracking-[0.24em] text-amber-200/90" }, "Signature Wedding Cinema"),
+                            React.createElement(
+                                "h2",
+                                { className: "text-4xl md:text-6xl font-medium tracking-[-0.03em] leading-[1.02] text-white" },
+                                PRESETS_COPY.headlineLines[0],
+                                React.createElement("br"),
+                                PRESETS_COPY.headlineLines[1],
+                                React.createElement("br"),
+                                React.createElement("span", { className: "font-serif-display italic font-normal text-amber-200" }, PRESETS_COPY.headlineLines[2])
+                            ),
+                            React.createElement("p", { className: "text-sm md:text-base text-neutral-300 leading-relaxed max-w-md" }, PRESETS_COPY.rightSub),
+                            React.createElement(
+                                "div",
+                                { className: "flex flex-wrap items-center gap-3 pt-2" },
+                                React.createElement(
+                                    "button",
+                                    {
+                                        onClick: () => onScrollTo("works-section"),
+                                        className: "px-6 py-3 rounded-full bg-white text-black text-sm font-medium hover:bg-amber-200 transition-colors cursor-pointer"
+                                    },
+                                    PRESETS_COPY.cta
+                                ),
+                                React.createElement(
+                                    "button",
+                                    {
+                                        onClick: () => onScrollTo("booking-section"),
+                                        className: "px-6 py-3 rounded-full border border-white/25 text-white text-sm font-medium hover:bg-white/10 transition-colors cursor-pointer"
+                                    },
+                                    "Check Availability"
+                                )
+                            )
+                        )
+                    )
+                )
+            );
+        }
+
+        /* -------------------------------------------------------------------------- */
+        /*  PORTFOLIO / SELECTED WORKS SECTION                                        */
+        /* -------------------------------------------------------------------------- */
+        function WorksSection({ portfolio, onSelectFilm }) {
+            const [activeCategory, setActiveCategory] = useState("All");
+            const categories = ["All", "Destination", "Grand Luxury", "Beach & Intimate", "International"];
+
+            const filtered = useMemo(() => {
+                if (activeCategory === "All") return portfolio;
+                return portfolio.filter((p) => p.category === activeCategory);
+            }, [portfolio, activeCategory]);
+
+            return React.createElement(
+                "section",
+                { id: "works-section", className: "relative z-30 bg-[#0A0A0A] border-t border-white/10 py-24 px-5 md:px-12 lg:px-16" },
+                React.createElement(
+                    "div",
+                    { className: "max-w-7xl mx-auto" },
+                    React.createElement(
+                        "div",
+                        { className: "flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14" },
+                        React.createElement(
+                            "div",
+                            null,
+                            React.createElement("p", { className: "text-xs uppercase tracking-[0.22em] text-amber-200/90 mb-3" }, "Curated Reel • 2025—2026"),
+                            React.createElement(
+                                "h2",
+                                { className: "text-3xl md:text-5xl font-medium tracking-[-0.03em] text-white" },
+                                "Selected ",
+                                React.createElement("span", { className: "font-serif-display italic font-normal text-neutral-300" }, "Wedding Films")
+                            )
+                        ),
+                        React.createElement(
+                            "div",
+                            { className: "flex flex-wrap gap-2" },
+                            categories.map((cat) =>
+                                React.createElement(
+                                    "button",
+                                    {
+                                        key: cat,
+                                        onClick: () => setActiveCategory(cat),
+                                        className: `px-4 py-1.5 rounded-full text-xs tracking-wide transition-colors cursor-pointer ${activeCategory === cat
+                                                ? "bg-white text-black font-medium"
+                                                : "bg-white/5 text-neutral-300 border border-white/10 hover:border-white/30"
+                                            }`
+                                    },
+                                    cat
+                                )
+                            )
+                        )
+                    ),
+                    React.createElement(
+                        "div",
+                        { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" },
+                        filtered.map((film) =>
+                            React.createElement(
+                                motion.article,
+                                {
+                                    key: film.id,
+                                    layout: true,
+                                    initial: { opacity: 0, y: 16 },
+                                    whileInView: { opacity: 1, y: 0 },
+                                    viewport: { once: true },
+                                    transition: { duration: 0.4 },
+                                    onClick: () => onSelectFilm(film),
+                                    className: "group relative rounded-2xl overflow-hidden bg-neutral-900 border border-white/10 cursor-pointer flex flex-col"
+                                },
+                                React.createElement(
+                                    "div",
+                                    { className: "relative aspect-[16/10] overflow-hidden" },
+                                    React.createElement("img", {
+                                        src: film.cover,
+                                        alt: film.couple,
+                                        className: "w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                                    }),
+                                    React.createElement("div", { className: "absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" }),
+                                    React.createElement(
+                                        "div",
+                                        { className: "absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300" },
+                                        React.createElement(
+                                            "div",
+                                            { className: "w-14 h-14 rounded-full bg-white/90 text-black flex items-center justify-center shadow-2xl transform group-hover:scale-110 transition-transform" },
+                                            React.createElement("span", { className: "ml-1 text-lg" }, "▶")
+                                        )
+                                    ),
+                                    React.createElement(
+                                        "span",
+                                        { className: "absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-[10px] uppercase tracking-wider text-neutral-200 border border-white/15" },
+                                        film.category
+                                    ),
+                                    React.createElement(
+                                        "span",
+                                        { className: "absolute bottom-3 right-3 px-2 py-0.5 rounded bg-black/70 text-[11px] font-mono text-white" },
+                                        film.duration
+                                    )
+                                ),
+                                React.createElement(
+                                    "div",
+                                    { className: "p-5 flex-1 flex flex-col justify-between" },
+                                    React.createElement(
+                                        "div",
+                                        null,
+                                        React.createElement(
+                                            "div",
+                                            { className: "flex items-center justify-between gap-2" },
+                                            React.createElement("h3", { className: "text-lg font-medium text-white group-hover:text-amber-200 transition-colors" }, film.couple),
+                                            React.createElement("span", { className: "text-xs text-neutral-500" }, film.year)
+                                        ),
+                                        React.createElement("p", { className: "text-xs text-neutral-400 mt-1" }, `${film.venue} • ${film.location}`),
+                                        React.createElement("p", { className: "text-xs text-neutral-400/90 mt-3 line-clamp-2 leading-relaxed" }, film.description)
+                                    ),
+                                    React.createElement(
+                                        "div",
+                                        { className: "flex flex-wrap gap-1.5 mt-4 pt-3 border-t border-white/5" },
+                                        film.tags.map((t) =>
+                                            React.createElement("span", { key: t, className: "text-[10px] px-2 py-0.5 rounded bg-white/5 text-neutral-300" }, t)
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            );
+        }
+
+        /* -------------------------------------------------------------------------- */
+        /*  INTERACTIVE BOOKING CALENDAR + PRE-BOOKING BROKER QUESTIONNAIRE           */
+        /* -------------------------------------------------------------------------- */
+        function BookingSection({ bookings, blockedDates, onCreateBooking }) {
+            const [viewDate, setViewDate] = useState(() => {
+                const d = new Date();
+                return new Date(d.getFullYear(), d.getMonth(), 1);
+            });
+            const [selectedDate, setSelectedDate] = useState(null);
+            const [step, setStep] = useState(1); // 1 = Pick Date, 2 = Pre-booking Questions, 3 = Wait for Call Confirmation
+            const [lastBooking, setLastBooking] = useState(null);
+
+            const [form, setForm] = useState({
+                brokerName: "",
+                agency: "",
+                phone: "",
+                email: "",
+                eventType: "Grand Wedding (2 Days)",
+                guestCount: "200 - 400",
+                budget: "₹4L – ₹6L",
+                venue: "",
+                deliverables: "Teaser + Full Feature + Drone",
+                notes: ""
+            });
+            const [formError, setFormError] = useState("");
+
+            // Map dates to status
+            const dateStatusMap = useMemo(() => {
+                const map = {};
+                blockedDates.forEach((d) => (map[d] = "BLOCKED"));
+                bookings.forEach((b) => {
+                    if (b.status === "CONFIRMED") map[b.date] = "CONFIRMED";
+                    if (b.status === "PENDING_CALL" && map[b.date] !== "CONFIRMED") map[b.date] = "PENDING_CALL";
+                });
+                return map;
+            }, [bookings, blockedDates]);
+
+            const year = viewDate.getFullYear();
+            const month = viewDate.getMonth();
+            const monthName = viewDate.toLocaleString("default", { month: "long" });
+            const firstDayOfWeek = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const todayISO = formatDateISO(new Date());
+
+            const calendarCells = [];
+            for (let i = 0; i < firstDayOfWeek; i++) calendarCells.push(null);
+            for (let day = 1; day <= daysInMonth; day++) {
+                calendarCells.push(new Date(year, month, day));
+            }
+
+            const handleDateClick = (dateObj) => {
+                const iso = formatDateISO(dateObj);
+                if (iso < todayISO) return;
+                const status = dateStatusMap[iso];
+                if (status === "BLOCKED" || status === "CONFIRMED") return;
+                setSelectedDate(iso);
+                setStep(2);
+                setFormError("");
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (!selectedDate) {
+                    setFormError("Please select an available date on the calendar first.");
+                    return;
+                }
+                if (!form.brokerName.trim() || !form.phone.trim() || !form.venue.trim()) {
+                    setFormError("Please fill in your Name, Phone Number, and Wedding Venue.");
+                    return;
+                }
+                const newBooking = {
+                    id: `BK-${Math.floor(1050 + Math.random() * 8900)}`,
+                    date: selectedDate,
+                    endDate: selectedDate,
+                    ...form,
+                    status: "PENDING_CALL",
+                    createdAt: new Date().toISOString()
+                };
+                onCreateBooking(newBooking);
+                setLastBooking(newBooking);
+                setStep(3);
+                setFormError("");
+            };
+
+            return React.createElement(
+                "section",
+                { id: "booking-section", className: "relative z-30 bg-[#070707] border-t border-white/10 py-24 px-5 md:px-12 lg:px-16" },
+                React.createElement(
+                    "div",
+                    { className: "max-w-7xl mx-auto" },
+                    React.createElement(
+                        "div",
+                        { className: "mb-12" },
+                        React.createElement("p", { className: "text-xs uppercase tracking-[0.22em] text-amber-200/90 mb-3" }, "Broker &amp; Planner Booking Portal"),
+                        React.createElement(
+                            "h2",
+                            { className: "text-3xl md:text-5xl font-medium tracking-[-0.03em] text-white" },
+                            "Reserve Your ",
+                            React.createElement("span", { className: "font-serif-display italic font-normal text-amber-200" }, "Shoot Date")
+                        ),
+                        React.createElement(
+                            "p",
+                            { className: "text-sm text-neutral-400 mt-3 max-w-2xl" },
+                            "Select an open date below and complete the pre-booking questionnaire. Your date is placed on a soft hold until our lead cinematographer calls you to confirm final logistics."
+                        )
+                    ),
+                    // Step Indicator
+                    React.createElement(
+                        "div",
+                        { className: "flex items-center gap-3 mb-8 text-xs" },
+                        [
+                            { n: 1, label: "1. Select Date" },
+                            { n: 2, label: "2. Pre-Booking Brief" },
+                            { n: 3, label: "3. Await Studio Call" }
+                        ].map((s) =>
+                            React.createElement(
+                                "div",
+                                {
+                                    key: s.n,
+                                    className: `px-3.5 py-1.5 rounded-full border ${step === s.n
+                                            ? "bg-amber-200 text-black border-amber-200 font-medium"
+                                            : step > s.n
+                                                ? "bg-white/10 text-white border-white/20"
+                                                : "bg-transparent text-neutral-500 border-white/10"
+                                        }`
+                                },
+                                s.label
+                            )
+                        )
+                    ),
+                    React.createElement(
+                        "div",
+                        { className: "grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" },
+                        // LEFT: Interactive Calendar
+                        React.createElement(
+                            "div",
+                            { className: "lg:col-span-6 bg-[#111111] border border-white/10 rounded-2xl p-6 md:p-7" },
+                            React.createElement(
+                                "div",
+                                { className: "flex items-center justify-between mb-6" },
+                                React.createElement(
+                                    "div",
+                                    null,
+                                    React.createElement("h3", { className: "text-lg font-medium text-white" }, `${monthName} ${year}`),
+                                    React.createElement("p", { className: "text-xs text-neutral-400" }, "Live availability synced with Admin Console")
+                                ),
+                                React.createElement(
+                                    "div",
+                                    { className: "flex items-center gap-2" },
+                                    React.createElement(
+                                        "button",
+                                        {
+                                            onClick: () => setViewDate(new Date(year, month - 1, 1)),
+                                            className: "w-8 h-8 rounded-full border border-white/15 flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/40 cursor-pointer"
+                                        },
+                                        "←"
+                                    ),
+                                    React.createElement(
+                                        "button",
+                                        {
+                                            onClick: () => setViewDate(new Date(year, month + 1, 1)),
+                                            className: "w-8 h-8 rounded-full border border-white/15 flex items-center justify-center text-neutral-300 hover:text-white hover:border-white/40 cursor-pointer"
+                                        },
+                                        "→"
+                                    )
+                                )
+                            ),
+                            React.createElement(
+                                "div",
+                                { className: "grid grid-cols-7 gap-2 mb-2 text-center text-[11px] uppercase tracking-wider text-neutral-500" },
+                                ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => React.createElement("div", { key: d }, d))
+                            ),
+                            React.createElement(
+                                "div",
+                                { className: "grid grid-cols-7 gap-2" },
+                                calendarCells.map((cell, idx) => {
+                                    if (!cell) return React.createElement("div", { key: `empty-${idx}`, className: "h-12" });
+                                    const iso = formatDateISO(cell);
+                                    const isPast = iso < todayISO;
+                                    const status = dateStatusMap[iso];
+                                    const isSelected = selectedDate === iso;
+                                    const isUnavailable = isPast || status === "BLOCKED" || status === "CONFIRMED";
+
+                                    let styleClass = "bg-white/[0.04] text-neutral-200 border-white/10 hover:border-amber-200/70 hover:bg-white/[0.08] cursor-pointer";
+                                    let badge = null;
+
+                                    if (isPast) {
+                                        styleClass = "bg-transparent text-neutral-700 border-transparent cursor-not-allowed";
+                                    } else if (status === "CONFIRMED" || status === "BLOCKED") {
+                                        styleClass = "bg-red-500/10 text-red-300/60 border-red-500/20 line-through cursor-not-allowed";
+                                    } else if (status === "PENDING_CALL") {
+                                        styleClass = isSelected
+                                            ? "bg-amber-200 text-black border-amber-200 font-medium cursor-pointer"
+                                            : "bg-amber-500/15 text-amber-200 border-amber-400/35 hover:border-amber-300 cursor-pointer";
+                                        badge = "Hold";
+                                    } else if (isSelected) {
+                                        styleClass = "bg-white text-black border-white font-semibold shadow-[0_0_20px_rgba(255,255,255,0.25)] cursor-pointer";
+                                    }
+
+                                    return React.createElement(
+                                        "button",
+                                        {
+                                            key: iso,
+                                            disabled: isUnavailable,
+                                            onClick: () => handleDateClick(cell),
+                                            className: `h-12 rounded-xl border text-xs flex flex-col items-center justify-center transition-all ${styleClass}`
+                                        },
+                                        React.createElement("span", null, cell.getDate()),
+                                        badge && React.createElement("span", { className: "text-[8px] uppercase tracking-tighter leading-none mt-0.5 opacity-80" }, badge)
+                                    );
+                                })
+                            ),
+                            // Legend
+                            React.createElement(
+                                "div",
+                                { className: "flex flex-wrap items-center gap-4 mt-6 pt-5 border-t border-white/10 text-[11px] text-neutral-400" },
+                                React.createElement("div", { className: "flex items-center gap-1.5" }, React.createElement("span", { className: "w-2.5 h-2.5 rounded-sm bg-white/10 border border-white/25" }), "Available"),
+                                React.createElement("div", { className: "flex items-center gap-1.5" }, React.createElement("span", { className: "w-2.5 h-2.5 rounded-sm bg-amber-500/30 border border-amber-400/50" }), "Pending Call"),
+                                React.createElement("div", { className: "flex items-center gap-1.5" }, React.createElement("span", { className: "w-2.5 h-2.5 rounded-sm bg-red-500/20 border border-red-500/40" }), "Booked / Blocked"),
+                                React.createElement("div", { className: "flex items-center gap-1.5" }, React.createElement("span", { className: "w-2.5 h-2.5 rounded-sm bg-white" }), "Selected")
+                            )
+                        ),
+                        // RIGHT: Questionnaire / Pending Call Screen
+                        React.createElement(
+                            "div",
+                            { className: "lg:col-span-6 bg-[#111111] border border-white/10 rounded-2xl p-6 md:p-7" },
+                            step === 3 && lastBooking
+                                ? React.createElement(
+                                    "div",
+                                    { className: "py-6 text-center space-y-5" },
+                                    React.createElement(
+                                        "div",
+                                        { className: "w-16 h-16 mx-auto rounded-full bg-amber-200/15 border border-amber-200/40 flex items-center justify-center text-amber-200 text-2xl" },
+                                        "✓"
+                                    ),
+                                    React.createElement("p", { className: "text-xs uppercase tracking-[0.22em] text-amber-200" }, "Hold Request Received"),
+                                    React.createElement("h3", { className: "text-2xl font-medium text-white" }, "Please wait for our confirmation call"),
+                                    React.createElement(
+                                        "p",
+                                        { className: "text-sm text-neutral-400 max-w-md mx-auto leading-relaxed" },
+                                        `Thank you, ${lastBooking.brokerName}. Date `,
+                                        React.createElement("span", { className: "text-white font-medium" }, lastBooking.date),
+                                        ` is now placed on a temporary hold under Reference `,
+                                        React.createElement("span", { className: "font-mono text-amber-200" }, lastBooking.id),
+                                        `. Our studio will call you on `,
+                                        React.createElement("span", { className: "text-white" }, lastBooking.phone),
+                                        ` within 24 hours to finalize deliverables and retainer.`
+                                    ),
+                                    React.createElement(
+                                        "div",
+                                        { className: "pt-4 flex items-center justify-center gap-3" },
+                                        React.createElement(
+                                            "button",
+                                            {
+                                                onClick: () => {
+                                                    setStep(1);
+                                                    setSelectedDate(null);
+                                                    setLastBooking(null);
+                                                },
+                                                className: "px-5 py-2.5 rounded-full bg-white text-black text-xs font-medium hover:bg-amber-200 transition-colors cursor-pointer"
+                                            },
+                                            "Book Another Date"
+                                        )
+                                    )
+                                )
+                                : React.createElement(
+                                    "form",
+                                    { onSubmit: handleSubmit, className: "space-y-4" },
+                                    React.createElement(
+                                        "div",
+                                        { className: "flex items-center justify-between pb-3 border-b border-white/10" },
+                                        React.createElement(
+                                            "div",
+                                            null,
+                                            React.createElement("h3", { className: "text-lg font-medium text-white" }, "Pre-Booking Questionnaire"),
+                                            React.createElement("p", { className: "text-xs text-neutral-400" }, "Required for all broker / planner inquiries")
+                                        ),
+                                        selectedDate
+                                            ? React.createElement("span", { className: "px-3 py-1 rounded-full bg-amber-200/15 border border-amber-200/40 text-amber-200 text-xs font-mono" }, selectedDate)
+                                            : React.createElement("span", { className: "px-3 py-1 rounded-full bg-white/5 text-neutral-400 text-xs" }, "No date selected")
+                                    ),
+                                    formError &&
+                                    React.createElement(
+                                        "div",
+                                        { className: "p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-300" },
+                                        formError
+                                    ),
+                                    React.createElement(
+                                        "div",
+                                        { className: "grid grid-cols-1 sm:grid-cols-2 gap-4" },
+                                        React.createElement(
+                                            "div",
+                                            null,
+                                            React.createElement("label", { className: "block text-[11px] uppercase tracking-wider text-neutral-400 mb-1.5" }, "Broker / Planner Name *"),
+                                            React.createElement("input", {
+                                                type: "text",
+                                                value: form.brokerName,
+                                                onChange: (e) => setForm({ ...form, brokerName: e.target.value }),
+                                                placeholder: "e.g. Rohan Mehta",
+                                                className: "w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/15 text-sm text-white placeholder:text-neutral-600 focus:outline-none focus:border-amber-200"
+                                            })
+                                        ),
+                                        React.createElement(
+                                            "div",
+                                            null,
+                                            React.createElement("label", { className: "block text-[11px] uppercase tracking-wider text-neutral-400 mb-1.5" }, "Agency / Company"),
+                                            React.createElement("input", {
+                                                type: "text",
+                                                value: form.agency,
+                                                onChange: (e) => setForm({ ...form, agency: e.target.value }),
+                                                placeholder: "e.g. Luxe Weddings India",
+                                                className: "w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/15 text-sm text-white placeholder:text-neutral-600 focus:outline-none focus:border-amber-200"
+                                            })
+                                        )
+                                    ),
+                                    React.createElement(
+                                        "div",
+                                        { className: "grid grid-cols-1 sm:grid-cols-2 gap-4" },
+                                        React.createElement(
+                                            "div",
+                                            null,
+                                            React.createElement("label", { className: "block text-[11px] uppercase tracking-wider text-neutral-400 mb-1.5" }, "Phone (For Confirmation Call) *"),
+                                            React.createElement("input", {
+                                                type: "tel",
+                                                value: form.phone,
+                                                onChange: (e) => setForm({ ...form, phone: e.target.value }),
+                                                placeholder: "+91 98XXX XXXXX",
+                                                className: "w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/15 text-sm text-white placeholder:text-neutral-600 focus:outline-none focus:border-amber-200"
+                                            })
+                                        ),
+                                        React.createElement(
+                                            "div",
+                                            null,
+                                            React.createElement("label", { className: "block text-[11px] uppercase tracking-wider text-neutral-400 mb-1.5" }, "Email Address"),
+                                            React.createElement("input", {
+                                                type: "email",
+                                                value: form.email,
+                                                onChange: (e) => setForm({ ...form, email: e.target.value }),
+                                                placeholder: "planner@agency.com",
+                                                className: "w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/15 text-sm text-white placeholder:text-neutral-600 focus:outline-none focus:border-amber-200"
+                                            })
+                                        )
+                                    ),
+                                    React.createElement(
+                                        "div",
+                                        null,
+                                        React.createElement("label", { className: "block text-[11px] uppercase tracking-wider text-neutral-400 mb-1.5" }, "Wedding Venue &amp; City *"),
+                                        React.createElement("input", {
+                                            type: "text",
+                                            value: form.venue,
+                                            onChange: (e) => setForm({ ...form, venue: e.target.value }),
+                                            placeholder: "e.g. Taj Lake Palace, Udaipur",
+                                            className: "w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/15 text-sm text-white placeholder:text-neutral-600 focus:outline-none focus:border-amber-200"
+                                        })
+                                    ),
+                                    React.createElement(
+                                        "div",
+                                        { className: "grid grid-cols-1 sm:grid-cols-3 gap-3" },
+                                        React.createElement(
+                                            "div",
+                                            null,
+                                            React.createElement("label", { className: "block text-[11px] uppercase tracking-wider text-neutral-400 mb-1.5" }, "Coverage"),
+                                            React.createElement(
+                                                "select",
+                                                {
+                                                    value: form.eventType,
+                                                    onChange: (e) => setForm({ ...form, eventType: e.target.value }),
+                                                    className: "w-full px-3 py-2.5 rounded-xl bg-black border border-white/15 text-xs text-white focus:outline-none focus:border-amber-200"
+                                                },
+                                                ["Single Day Wedding", "Grand Wedding (2 Days)", "Destination Wedding (3 Days)", "Pre-Wedding + Wedding"].map((opt) =>
+                                                    React.createElement("option", { key: opt, value: opt }, opt)
+                                                )
+                                            )
+                                        ),
+                                        React.createElement(
+                                            "div",
+                                            null,
+                                            React.createElement("label", { className: "block text-[11px] uppercase tracking-wider text-neutral-400 mb-1.5" }, "Guests"),
+                                            React.createElement(
+                                                "select",
+                                                {
+                                                    value: form.guestCount,
+                                                    onChange: (e) => setForm({ ...form, guestCount: e.target.value }),
+                                                    className: "w-full px-3 py-2.5 rounded-xl bg-black border border-white/15 text-xs text-white focus:outline-none focus:border-amber-200"
+                                                },
+                                                ["Under 150", "200 - 400", "400 - 700", "700+"].map((opt) =>
+                                                    React.createElement("option", { key: opt, value: opt }, opt)
+                                                )
+                                            )
+                                        ),
+                                        React.createElement(
+                                            "div",
+                                            null,
+                                            React.createElement("label", { className: "block text-[11px] uppercase tracking-wider text-neutral-400 mb-1.5" }, "Est. Budget"),
+                                            React.createElement(
+                                                "select",
+                                                {
+                                                    value: form.budget,
+                                                    onChange: (e) => setForm({ ...form, budget: e.target.value }),
+                                                    className: "w-full px-3 py-2.5 rounded-xl bg-black border border-white/15 text-xs text-white focus:outline-none focus:border-amber-200"
+                                                },
+                                                ["₹2L – ₹4L", "₹4L – ₹6L", "₹6L – ₹10L", "₹10L+"].map((opt) =>
+                                                    React.createElement("option", { key: opt, value: opt }, opt)
+                                                )
+                                            )
+                                        )
+                                    ),
+                                    React.createElement(
+                                        "div",
+                                        null,
+                                        React.createElement("label", { className: "block text-[11px] uppercase tracking-wider text-neutral-400 mb-1.5" }, "Deliverables / Special Notes"),
+                                        React.createElement("textarea", {
+                                            rows: 3,
+                                            value: form.notes,
+                                            onChange: (e) => setForm({ ...form, notes: e.target.value }),
+                                            placeholder: "Share timeline, drone permissions, NDA needs, or preferred call time...",
+                                            className: "w-full px-3.5 py-2.5 rounded-xl bg-black border border-white/15 text-sm text-white placeholder:text-neutral-600 focus:outline-none focus:border-amber-200 resize-none"
+                                        })
+                                    ),
+                                    React.createElement(
+                                        "button",
+                                        {
+                                            type: "submit",
+                                            className: "w-full py-3 rounded-full bg-white text-black text-sm font-medium hover:bg-amber-200 transition-colors cursor-pointer"
+                                        },
+                                        selectedDate ? `Hold ${selectedDate} & Request Call` : "Select a Date to Continue"
+                                    )
+                                )
+                        )
+                    )
+                )
+            );
+        }
+
+        /* -------------------------------------------------------------------------- */
+        /*  PROCESS & PACKAGES SECTION                                                */
+        /* -------------------------------------------------------------------------- */
+        function ProcessAndPackages({ onScrollTo }) {
+            const steps = [
+                { num: "01", title: "Pick an Open Date", desc: "Real-time availability calendar synced directly with our studio backend." },
+                { num: "02", title: "Submit Broker Brief", desc: "Answer quick questions on venue, guest count, coverage days, and budget." },
+                { num: "03", title: "Wait for Our Call", desc: "We place your date on a soft hold and call within 24 hours to lock logistics." },
+                { num: "04", title: "Retainer & Production", desc: "Once confirmed, we assign our cinema crew, drone operator, and director." }
+            ];
+
+            const packages = [
+                {
+                    name: "Editorial",
+                    price: "₹2.8L",
+                    desc: "Ideal for intimate 1-day celebrations & destination vows.",
+                    features: ["1 Lead Cinematographer + 1 Second Cam", "3–4 Min Cinematic Teaser", "Full Ceremony & Vows Edit", "4K Color Graded Delivery"]
+                },
+                {
+                    name: "Signature",
+                    price: "₹4.8L",
+                    featured: true,
+                    desc: "Our most booked suite for 2-day luxury weddings.",
+                    features: ["4-Person Cinema & Drone Unit", "5–7 Min Narrative Feature Film", "Same-Day Reception Cut", "Licensed Score & Dolby Sound Mix", "RAW Footage Archive"]
+                },
+                {
+                    name: "Royal Estate",
+                    price: "₹7.5L+",
+                    desc: "Complete multi-day coverage for grand palace weddings.",
+                    features: ["6+ Crew with Anamorphic Cinema Rigs", "Dual Drone (FPV + Aerial)", "3-Day Full Coverage + Teaser Reels", "Dedicated On-Site Editor", "Heirloom Boxed Hard Drive"]
+                }
+            ];
+
+            return React.createElement(
+                "div",
+                { className: "relative z-30 bg-[#0A0A0A]" },
+                // Process
+                React.createElement(
+                    "section",
+                    { id: "process-section", className: "border-t border-white/10 py-24 px-5 md:px-12 lg:px-16" },
+                    React.createElement(
+                        "div",
+                        { className: "max-w-7xl mx-auto" },
+                        React.createElement("p", { className: "text-xs uppercase tracking-[0.22em] text-amber-200/90 mb-3" }, "How Broker Booking Works"),
+                        React.createElement("h2", { className: "text-3xl md:text-5xl font-medium tracking-[-0.03em] text-white mb-14" }, "From Hold to Action"),
+                        React.createElement(
+                            "div",
+                            { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" },
+                            steps.map((s) =>
+                                React.createElement(
+                                    "div",
+                                    { key: s.num, className: "p-6 rounded-2xl bg-[#111111] border border-white/10 flex flex-col justify-between" },
+                                    React.createElement("span", { className: "font-serif-display italic text-3xl text-amber-200/90 mb-6" }, s.num),
+                                    React.createElement(
+                                        "div",
+                                        null,
+                                        React.createElement("h3", { className: "text-base font-medium text-white mb-2" }, s.title),
+                                        React.createElement("p", { className: "text-xs text-neutral-400 leading-relaxed" }, s.desc)
+                                    )
+                                )
+                            )
+                        )
+                    )
+                ),
+                // Packages
+                React.createElement(
+                    "section",
+                    { id: "packages-section", className: "border-t border-white/10 py-24 px-5 md:px-12 lg:px-16 bg-[#070707]" },
+                    React.createElement(
+                        "div",
+                        { className: "max-w-7xl mx-auto" },
+                        React.createElement("p", { className: "text-xs uppercase tracking-[0.22em] text-amber-200/90 mb-3" }, "Investment"),
+                        React.createElement("h2", { className: "text-3xl md:text-5xl font-medium tracking-[-0.03em] text-white mb-14" }, "Commission Packages"),
+                        React.createElement(
+                            "div",
+                            { className: "grid grid-cols-1 md:grid-cols-3 gap-6" },
+                            packages.map((pkg) =>
+                                React.createElement(
+                                    "div",
+                                    {
+                                        key: pkg.name,
+                                        className: `p-8 rounded-2xl border flex flex-col justify-between ${pkg.featured
+                                                ? "bg-[#141414] border-amber-200/50 shadow-[0_0_40px_rgba(252,211,77,0.08)]"
+                                                : "bg-[#111111] border-white/10"
+                                            }`
+                                    },
+                                    React.createElement(
+                                        "div",
+                                        null,
+                                        React.createElement(
+                                            "div",
+                                            { className: "flex items-center justify-between mb-4" },
+                                            React.createElement("h3", { className: "text-xl font-medium text-white" }, pkg.name),
+                                            pkg.featured && React.createElement("span", { className: "text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-200 text-black font-medium" }, "Popular")
+                                        ),
+                                        React.createElement("p", { className: "text-3xl font-medium text-white mb-2" }, pkg.price),
+                                        React.createElement("p", { className: "text-xs text-neutral-400 mb-6" }, pkg.desc),
+                                        React.createElement(
+                                            "ul",
+                                            { className: "space-y-3 text-xs text-neutral-300 border-t border-white/10 pt-6" },
+                                            pkg.features.map((f) =>
+                                                React.createElement(
+                                                    "li",
+                                                    { key: f, className: "flex items-center gap-2.5" },
+                                                    React.createElement("span", { className: "text-amber-200" }, "•"),
+                                                    f
+                                                )
+                                            )
+                                        )
+                                    ),
+                                    React.createElement(
+                                        "button",
+                                        {
+                                            onClick: () => onScrollTo("booking-section"),
+                                            className: `mt-8 w-full py-3 rounded-full text-xs font-medium transition-colors cursor-pointer ${pkg.featured
+                                                    ? "bg-white text-black hover:bg-amber-200"
+                                                    : "border border-white/20 text-white hover:bg-white/10"
+                                                }`
+                                        },
+                                        "Check Availability"
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            );
+        }
+
+        /* -------------------------------------------------------------------------- */
+        /*  ADMIN CONSOLE MODAL (MANAGE BOOKINGS, DATES & PORTFOLIO)                  */
+        /* -------------------------------------------------------------------------- */
+        function AdminConsole({ isOpen, onClose, bookings, blockedDates, portfolio, onUpdateBookingStatus, onDeleteBooking, onToggleBlockedDate, onAddPortfolio }) {
+            const [tab, setTab] = useState("bookings");
+            const [newBlockDate, setNewBlockDate] = useState("");
+            const [newFilm, setNewFilm] = useState({ couple: "", location: "", venue: "", category: "Destination", duration: "05:30", cover: WEDDING_IMAGES[0] });
+
+            if (!isOpen) return null;
+
+            const pendingCount = bookings.filter((b) => b.status === "PENDING_CALL").length;
+            const confirmedCount = bookings.filter((b) => b.status === "CONFIRMED").length;
+
+            const handleAddFilm = (e) => {
+                e.preventDefault();
+                if (!newFilm.couple.trim() || !newFilm.location.trim()) return;
+                onAddPortfolio({
+                    id: `film-${Date.now()}`,
+                    ...newFilm,
+                    year: "2026",
+                    views: "1.2K",
+                    description: "Newly published wedding film added via Aurelia Admin Console.",
+                    tags: ["4K Master", "New Release"]
+                });
+                setNewFilm({ couple: "", location: "", venue: "", category: "Destination", duration: "05:30", cover: WEDDING_IMAGES[0] });
+            };
+
+            return React.createElement(
+                "div",
+                { className: "fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 md:p-6" },
+                React.createElement(
+                    "div",
+                    { className: "w-full max-w-5xl max-h-[90vh] bg-[#0E0E0E] border border-white/15 rounded-2xl overflow-hidden flex flex-col shadow-2xl" },
+                    // Header
+                    React.createElement(
+                        "div",
+                        { className: "flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#121212]" },
+                        React.createElement(
+                            "div",
+                            { className: "flex items-center gap-3" },
+                            React.createElement("div", { className: "w-2.5 h-2.5 rounded-full bg-amber-300" }),
+                            React.createElement("h2", { className: "text-base font-medium text-white" }, "Aurelia Studio — Admin Console"),
+                            React.createElement("span", { className: "hidden sm:inline text-[10px] px-2 py-0.5 rounded bg-white/10 text-neutral-300 font-mono" }, "Supabase-Ready")
+                        ),
+                        React.createElement(
+                            "button",
+                            { onClick: onClose, className: "px-3 py-1.5 rounded-full border border-white/15 text-xs text-neutral-300 hover:text-white hover:border-white/40 cursor-pointer" },
+                            "Close ✕"
+                        )
+                    ),
+                    // Metrics Bar
+                    React.createElement(
+                        "div",
+                        { className: "grid grid-cols-3 gap-4 px-6 py-4 border-b border-white/10 bg-[#0A0A0A]" },
+                        React.createElement("div", null, React.createElement("p", { className: "text-[11px] uppercase text-neutral-500" }, "Pending Calls"), React.createElement("p", { className: "text-2xl font-medium text-amber-200" }, pendingCount)),
+                        React.createElement("div", null, React.createElement("p", { className: "text-[11px] uppercase text-neutral-500" }, "Confirmed Dates"), React.createElement("p", { className: "text-2xl font-medium text-emerald-300" }, confirmedCount)),
+                        React.createElement("div", null, React.createElement("p", { className: "text-[11px] uppercase text-neutral-500" }, "Blocked Dates"), React.createElement("p", { className: "text-2xl font-medium text-white" }, blockedDates.length))
+                    ),
+                    // Tabs
+                    React.createElement(
+                        "div",
+                        { className: "flex items-center gap-2 px-6 py-3 border-b border-white/10" },
+                        [
+                            { id: "bookings", label: `Broker Inquiries (${bookings.length})` },
+                            { id: "dates", label: "Block / Unblock Dates" },
+                            { id: "portfolio", label: `Portfolio (${portfolio.length})` }
+                        ].map((t) =>
+                            React.createElement(
+                                "button",
+                                {
+                                    key: t.id,
+                                    onClick: () => setTab(t.id),
+                                    className: `px-4 py-1.5 rounded-full text-xs transition-colors cursor-pointer ${tab === t.id ? "bg-white text-black font-medium" : "text-neutral-400 hover:text-white bg-white/5"
+                                        }`
+                                },
+                                t.label
+                            )
+                        )
+                    ),
+                    // Body
+                    React.createElement(
+                        "div",
+                        { className: "p-6 overflow-y-auto custom-scroll flex-1" },
+                        tab === "bookings" &&
+                        React.createElement(
+                            "div",
+                            { className: "space-y-4" },
+                            bookings.length === 0
+                                ? React.createElement("p", { className: "text-sm text-neutral-500 text-center py-8" }, "No booking requests yet.")
+                                : bookings.map((b) =>
+                                    React.createElement(
+                                        "div",
+                                        { key: b.id, className: "p-4 rounded-xl bg-[#141414] border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4" },
+                                        React.createElement(
+                                            "div",
+                                            { className: "space-y-1" },
+                                            React.createElement(
+                                                "div",
+                                                { className: "flex items-center gap-2.5 flex-wrap" },
+                                                React.createElement("span", { className: "font-mono text-xs text-amber-200" }, b.id),
+                                                React.createElement("span", { className: "text-sm font-medium text-white" }, b.brokerName),
+                                                b.agency && React.createElement("span", { className: "text-xs text-neutral-400" }, `• ${b.agency}`),
+                                                React.createElement(
+                                                    "span",
+                                                    {
+                                                        className: `text-[10px] px-2 py-0.5 rounded-full uppercase tracking-wider ${b.status === "CONFIRMED"
+                                                                ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                                                                : "bg-amber-500/20 text-amber-200 border border-amber-500/30"
+                                                            }`
+                                                    },
+                                                    b.status === "CONFIRMED" ? "Confirmed" : "Pending Call"
+                                                )
+                                            ),
+                                            React.createElement("p", { className: "text-xs text-neutral-300" }, `Date: ${b.date} • Venue: ${b.venue} • Budget: ${b.budget}`),
+                                            React.createElement("p", { className: "text-xs text-neutral-500" }, `Phone: ${b.phone} • ${b.eventType} (${b.guestCount} guests)`),
+                                            b.notes && React.createElement("p", { className: "text-xs text-neutral-400 italic pt-1" }, `"${b.notes}"`)
+                                        ),
+                                        React.createElement(
+                                            "div",
+                                            { className: "flex items-center gap-2 shrink-0" },
+                                            b.status !== "CONFIRMED" &&
+                                            React.createElement(
+                                                "button",
+                                                {
+                                                    onClick: () => onUpdateBookingStatus(b.id, "CONFIRMED"),
+                                                    className: "px-3 py-1.5 rounded-lg bg-emerald-500 text-black text-xs font-medium hover:bg-emerald-400 cursor-pointer"
+                                                },
+                                                "Confirm"
+                                            ),
+                                            b.status === "CONFIRMED" &&
+                                            React.createElement(
+                                                "button",
+                                                {
+                                                    onClick: () => onUpdateBookingStatus(b.id, "PENDING_CALL"),
+                                                    className: "px-3 py-1.5 rounded-lg border border-amber-400/40 text-amber-200 text-xs hover:bg-amber-500/10 cursor-pointer"
+                                                },
+                                                "Move to Hold"
+                                            ),
+                                            React.createElement(
+                                                "button",
+                                                {
+                                                    onClick: () => onDeleteBooking(b.id),
+                                                    className: "px-3 py-1.5 rounded-lg border border-red-500/30 text-red-300 text-xs hover:bg-red-500/10 cursor-pointer"
+                                                },
+                                                "Decline"
+                                            )
+                                        )
+                                    )
+                                )
+                        ),
+                        tab === "dates" &&
+                        React.createElement(
+                            "div",
+                            { className: "space-y-6" },
+                            React.createElement(
+                                "div",
+                                { className: "flex flex-wrap items-center gap-3" },
+                                React.createElement("input", {
+                                    type: "date",
+                                    value: newBlockDate,
+                                    onChange: (e) => setNewBlockDate(e.target.value),
+                                    className: "px-3.5 py-2 rounded-xl bg-black border border-white/15 text-sm text-white"
+                                }),
+                                React.createElement(
+                                    "button",
+                                    {
+                                        onClick: () => {
+                                            if (!newBlockDate) return;
+                                            onToggleBlockedDate(newBlockDate);
+                                            setNewBlockDate("");
+                                        },
+                                        className: "px-4 py-2 rounded-xl bg-white text-black text-xs font-medium hover:bg-amber-200 cursor-pointer"
+                                    },
+                                    "Block / Unblock Date"
+                                )
+                            ),
+                            React.createElement(
+                                "div",
+                                { className: "flex flex-wrap gap-2" },
+                                blockedDates.sort().map((d) =>
+                                    React.createElement(
+                                        "div",
+                                        { key: d, className: "flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-500/15 border border-red-500/30 text-xs text-red-200 font-mono" },
+                                        d,
+                                        React.createElement("button", { onClick: () => onToggleBlockedDate(d), className: "hover:text-white cursor-pointer" }, "✕")
+                                    )
+                                )
+                            )
+                        ),
+                        tab === "portfolio" &&
+                        React.createElement(
+                            "form",
+                            { onSubmit: handleAddFilm, className: "space-y-4 max-w-xl" },
+                            React.createElement("h3", { className: "text-sm font-medium text-white" }, "Add New Wedding Film"),
+                            React.createElement(
+                                "div",
+                                { className: "grid grid-cols-1 sm:grid-cols-2 gap-3" },
+                                React.createElement("input", {
+                                    type: "text",
+                                    placeholder: "Couple Name (e.g. Raj & Simran)",
+                                    value: newFilm.couple,
+                                    onChange: (e) => setNewFilm({ ...newFilm, couple: e.target.value }),
+                                    className: "px-3.5 py-2 rounded-xl bg-black border border-white/15 text-xs text-white"
+                                }),
+                                React.createElement("input", {
+                                    type: "text",
+                                    placeholder: "City / Location",
+                                    value: newFilm.location,
+                                    onChange: (e) => setNewFilm({ ...newFilm, location: e.target.value }),
+                                    className: "px-3.5 py-2 rounded-xl bg-black border border-white/15 text-xs text-white"
+                                }),
+                                React.createElement("input", {
+                                    type: "text",
+                                    placeholder: "Venue",
+                                    value: newFilm.venue,
+                                    onChange: (e) => setNewFilm({ ...newFilm, venue: e.target.value }),
+                                    className: "px-3.5 py-2 rounded-xl bg-black border border-white/15 text-xs text-white"
+                                }),
+                                React.createElement(
+                                    "select",
+                                    {
+                                        value: newFilm.category,
+                                        onChange: (e) => setNewFilm({ ...newFilm, category: e.target.value }),
+                                        className: "px-3.5 py-2 rounded-xl bg-black border border-white/15 text-xs text-white"
+                                    },
+                                    ["Destination", "Grand Luxury", "Beach & Intimate", "International"].map((c) =>
+                                        React.createElement("option", { key: c, value: c }, c)
+                                    )
+                                )
+                            ),
+                            React.createElement(
+                                "button",
+                                { type: "submit", className: "px-5 py-2 rounded-full bg-white text-black text-xs font-medium hover:bg-amber-200 cursor-pointer" },
+                                "Publish Film to Portfolio"
+                            )
+                        )
+                    )
+                )
+            );
+        }
+
+        /* -------------------------------------------------------------------------- */
+        /*  MAIN APP                                                                  */
+        /* -------------------------------------------------------------------------- */
+        function App() {
+            const [bookings, setBookings] = useState(() => loadState(STORAGE_KEYS.bookings, INITIAL_BOOKINGS));
+            const [blockedDates, setBlockedDates] = useState(() => loadState(STORAGE_KEYS.blocked, INITIAL_BLOCKED_DATES));
+            const [portfolio, setPortfolio] = useState(() => loadState(STORAGE_KEYS.portfolio, INITIAL_PORTFOLIO));
+            const [adminOpen, setAdminOpen] = useState(false);
+            const [activeFilm, setActiveFilm] = useState(null);
+
+            useEffect(() => saveState(STORAGE_KEYS.bookings, bookings), [bookings]);
+            useEffect(() => saveState(STORAGE_KEYS.blocked, blockedDates), [blockedDates]);
+            useEffect(() => saveState(STORAGE_KEYS.portfolio, portfolio), [portfolio]);
+
+            const handleScrollTo = useCallback((id) => {
+                const el = document.getElementById(id);
+                if (el) el.scrollIntoView({ behavior: "smooth" });
+            }, []);
+
+            const handleCreateBooking = (booking) => {
+                setBookings((prev) => [booking, ...prev]);
+            };
+
+            const handleUpdateBookingStatus = (id, status) => {
+                setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, status } : b)));
+            };
+
+            const handleDeleteBooking = (id) => {
+                setBookings((prev) => prev.filter((b) => b.id !== id));
+            };
+
+            const handleToggleBlockedDate = (iso) => {
+                setBlockedDates((prev) => (prev.includes(iso) ? prev.filter((d) => d !== iso) : [...prev, iso]));
+            };
+
+            const handleAddPortfolio = (film) => {
+                setPortfolio((prev) => [film, ...prev]);
+            };
+
+            return React.createElement(
+                "div",
+                { className: "min-h-screen bg-[#0A0A0A] text-[#F5F5F5]" },
+                // 1. Scroll-driven 3D Hero
+                React.createElement(CinematicHero, {
+                    onOpenAdmin: () => setAdminOpen(true),
+                    onScrollTo: handleScrollTo
+                }),
+                // 2. Selected Wedding Films
+                React.createElement(WorksSection, {
+                    portfolio,
+                    onSelectFilm: setActiveFilm
+                }),
+                // 3. Broker Booking Calendar + Questionnaire
+                React.createElement(BookingSection, {
+                    bookings,
+                    blockedDates,
+                    onCreateBooking: handleCreateBooking
+                }),
+                // 4. Process & Packages
+                React.createElement(ProcessAndPackages, {
+                    onScrollTo: handleScrollTo
+                }),
+                // Footer
+                React.createElement(
+                    "footer",
+                    { className: "relative z-30 border-t border-white/10 bg-[#050505] py-12 px-5 md:px-12 lg:px-16" },
+                    React.createElement(
+                        "div",
+                        { className: "max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-neutral-500" },
+                        React.createElement(
+                            "div",
+                            { className: "flex items-center gap-2" },
+                            React.createElement("span", { className: "w-2 h-2 rounded-full bg-amber-300" }),
+                            React.createElement("span", { className: "text-white tracking-[0.16em] uppercase font-medium" }, "Aurelia Films"),
+                            React.createElement("span", null, "• Luxury Wedding Cinematography")
+                        ),
+                        React.createElement(
+                            "div",
+                            { className: "flex items-center gap-6" },
+                            React.createElement("button", { onClick: () => handleScrollTo("booking-section"), className: "hover:text-white cursor-pointer" }, "Broker Portal"),
+                            React.createElement("button", { onClick: () => setAdminOpen(true), className: "hover:text-amber-200 cursor-pointer" }, "Admin Console"),
+                            React.createElement("span", null, "© 2026 Aurelia Films")
+                        )
+                    )
+                ),
+                // Film Preview Modal
+                activeFilm &&
+                React.createElement(
+                    "div",
+                    {
+                        className: "fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4",
+                        onClick: () => setActiveFilm(null)
+                    },
+                    React.createElement(
+                        "div",
+                        {
+                            className: "w-full max-w-3xl bg-[#111] border border-white/15 rounded-2xl overflow-hidden shadow-2xl",
+                            onClick: (e) => e.stopPropagation()
+                        },
+                        React.createElement(
+                            "div",
+                            { className: "relative aspect-video bg-black" },
+                            React.createElement("img", { src: activeFilm.cover, alt: activeFilm.couple, className: "w-full h-full object-cover opacity-80" }),
+                            React.createElement(
+                                "div",
+                                { className: "absolute inset-0 flex flex-col items-center justify-center bg-black/40 text-center p-6" },
+                                React.createElement("div", { className: "w-16 h-16 rounded-full bg-white text-black flex items-center justify-center text-xl mb-3 shadow-xl" }, "▶"),
+                                React.createElement("p", { className: "text-xs uppercase tracking-[0.2em] text-amber-200" }, "Showreel Preview • " + activeFilm.duration),
+                                React.createElement("h3", { className: "text-2xl md:text-3xl font-serif-display italic text-white mt-1" }, activeFilm.couple)
+                            ),
+                            React.createElement(
+                                "button",
+                                {
+                                    onClick: () => setActiveFilm(null),
+                                    className: "absolute top-4 right-4 w-9 h-9 rounded-full bg-black/70 text-white border border-white/20 cursor-pointer"
+                                },
+                                "✕"
+                            )
+                        ),
+                        React.createElement(
+                            "div",
+                            { className: "p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4" },
+                            React.createElement(
+                                "div",
+                                null,
+                                React.createElement("p", { className: "text-sm text-neutral-300" }, activeFilm.description),
+                                React.createElement("p", { className: "text-xs text-neutral-500 mt-1" }, `${activeFilm.venue} • ${activeFilm.location}`)
+                            ),
+                            React.createElement(
+                                "button",
+                                {
+                                    onClick: () => {
+                                        setActiveFilm(null);
+                                        handleScrollTo("booking-section");
+                                    },
+                                    className: "shrink-0 px-5 py-2.5 rounded-full bg-white text-black text-xs font-medium hover:bg-amber-200 cursor-pointer"
+                                },
+                                "Book Similar Film"
+                            )
+                        )
+                    )
+                ),
+                // Admin Console Modal
+                React.createElement(AdminConsole, {
+                    isOpen: adminOpen,
+                    onClose: () => setAdminOpen(false),
+                    bookings,
+                    blockedDates,
+                    portfolio,
+                    onUpdateBookingStatus: handleUpdateBookingStatus,
+                    onDeleteBooking: handleDeleteBooking,
+                    onToggleBlockedDate: handleToggleBlockedDate,
+                    onAddPortfolio: handleAddPortfolio
+                })
+            );
+        }
+
+        const root = createRoot(document.getElementById("root"));
+        root.render(React.createElement(App));
+    </script>
+</body>
+
+</html>
